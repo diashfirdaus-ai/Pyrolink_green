@@ -1,0 +1,1090 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PyroLink AI | Waste-to-Energy IoT & AI Integrator</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Outfit:wght@300;400;500;600;700;800;900&display=swap"
+        rel="stylesheet">
+    <!-- Leaflet Maps -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin=""/>
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        :root {
+            --bg-slate-950: #020617;
+            --bg-slate-900: #0f172a;
+            --emerald-400: #34d399;
+            --emerald-500: #10b981;
+            --emerald-600: #059669;
+            --emerald-950: #064e3b;
+            --teal-400: #2dd4bf;
+            --amber-500: #f59e0b;
+            --rose-500: #f43f5e;
+            --slate-100: #f1f5f9;
+            --slate-300: #cbd5e1;
+            --slate-400: #94a3b8;
+            --slate-500: #64748b;
+            --slate-800: #1e293b;
+            --glass-bg: rgba(15, 23, 42, 0.8);
+            --glass-border: rgba(52, 211, 153, 0.1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', sans-serif;
+        }
+
+        h1,
+        h2,
+        h3,
+        h4,
+        .font-display {
+            font-family: 'Outfit', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-slate-950);
+            color: var(--slate-100);
+            line-height: 1.5;
+            -webkit-font-smoothing: antialiased;
+            overflow-x: hidden;
+        }
+
+        /* Selection */
+        ::selection {
+            background: var(--emerald-500);
+            color: white;
+        }
+
+        /* Utils */
+        .max-w-7xl {
+            max-width: 80rem;
+            margin: 0 auto;
+        }
+
+        .px-4 {
+            padding-left: 1rem;
+            padding-right: 1rem;
+        }
+
+        .py-3 {
+            padding-top: 0.75rem;
+            padding-bottom: 0.75rem;
+        }
+
+        .py-6 {
+            padding-top: 1.5rem;
+            padding-bottom: 1.5rem;
+        }
+
+        .mt-12 {
+            margin-top: 3rem;
+        }
+
+        .flex {
+            display: flex;
+        }
+
+        .items-center {
+            align-items: center;
+        }
+
+        .justify-between {
+            justify-content: space-between;
+        }
+
+        .grid {
+            display: grid;
+        }
+
+        .gap-4 {
+            gap: 1rem;
+        }
+
+        .gap-6 {
+            gap: 1.5rem;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        .animate-pulse {
+            animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+        }
+
+        .animate-fadeIn {
+            animation: fadeIn 0.5s ease-out forwards;
+        }
+
+        @keyframes pulse {
+
+            0%,
+            100% {
+                opacity: 1;
+            }
+
+            50% {
+                opacity: .5;
+            }
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Header */
+        header {
+            position: sticky;
+            top: 0;
+            z-index: 50;
+            backdrop-filter: blur(12px);
+            background: var(--glass-bg);
+            border-bottom: 1px solid var(--glass-border);
+        }
+
+        .nav-container {
+            display: flex;
+            background: rgba(30, 41, 59, 0.9);
+            padding: 0.375rem;
+            border-radius: 0.75rem;
+            border: 1px solid var(--slate-800);
+            gap: 0.375rem;
+            flex-wrap: wrap;
+        }
+
+        .nav-btn {
+            padding: 0.375rem 0.75rem;
+            border-radius: 0.5rem;
+            font-size: 0.75rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            border: none;
+            background: transparent;
+            color: var(--slate-400);
+            display: flex;
+            align-items: center;
+            gap: 0.375rem;
+        }
+
+        .nav-btn:hover {
+            color: white;
+            background: var(--slate-800);
+        }
+
+        .nav-btn.active {
+            background: var(--emerald-500);
+            color: var(--bg-slate-950);
+            box-shadow: 0 4px 6px -1px rgba(16, 185, 129, 0.2);
+        }
+
+        /* Cards */
+        .glass-card {
+            background: rgba(15, 23, 42, 0.4);
+            border: 1px solid var(--glass-border);
+            border-radius: 1.5rem;
+            padding: 1.5rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hero-card {
+            background: linear-gradient(180deg, rgba(6, 78, 59, 0.4) 0%, rgba(2, 6, 23, 1) 100%);
+            border: 1px solid rgba(6, 78, 59, 0.3);
+            border-radius: 2rem;
+            padding: 2rem;
+            position: relative;
+        }
+
+        .hero-card::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            right: 0;
+            width: 24rem;
+            height: 24rem;
+            background: rgba(16, 185, 129, 0.1);
+            border-radius: 9999px;
+            filter: blur(64px);
+            z-index: -1;
+        }
+
+        /* Buttons */
+        .btn-primary {
+            background: linear-gradient(to right, var(--emerald-500), var(--teal-400));
+            color: var(--bg-slate-950);
+            font-weight: 700;
+            padding: 0.75rem 1.5rem;
+            border-radius: 0.75rem;
+            border: none;
+            cursor: pointer;
+            transition: opacity 0.2s;
+            font-size: 0.875rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            justify-content: center;
+        }
+
+        .btn-primary:hover {
+            opacity: 0.9;
+        }
+
+        .btn-outline {
+            background: var(--bg-slate-900);
+            border: 1px solid var(--slate-800);
+            color: var(--slate-300);
+            padding: 0.75rem 1.5rem;
+            border-radius: 0.75rem;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-size: 0.875rem;
+        }
+
+        .btn-outline:hover {
+            color: white;
+            border-color: var(--slate-500);
+        }
+
+        /* Gauges */
+        .gauge-block {
+            background: var(--bg-slate-950);
+            padding: 0.75rem;
+            border-radius: 0.75rem;
+            border: 1px solid var(--slate-800);
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .gauge-bar {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            height: 4px;
+            transition: width 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        /* Value & Flow Visuals */
+        .value-display { transition: all 0.3s ease; }
+        .flow-line { stroke-dasharray: 20; animation: flowMove 2s linear infinite; }
+        @keyframes flowMove { to { stroke-dashoffset: -40; } }
+        .heat-glow { filter: blur(8px); animation: heatPulse 2s ease-in-out infinite; }
+        @keyframes heatPulse { 0%, 100% { opacity: 0.3; transform: scale(1); } 50% { opacity: 0.6; transform: scale(1.1); } }
+
+        /* Leaflet Dark Filter */
+        .leaflet-container { filter: invert(100%) hue-rotate(180deg) brightness(95%) contrast(90%); background: var(--bg-slate-950) !important; }
+        .leaflet-bar a { background: var(--bg-slate-900) !important; color: var(--emerald-400) !important; border: 1px solid var(--slate-800) !important; }
+
+        /* Value Smoothness */
+        .value-display {
+            transition: all 0.3s ease;
+        }
+
+        /* Flow Animation */
+        .flow-line {
+            stroke-dasharray: 20;
+            animation: flowMove 2s linear infinite;
+        }
+        @keyframes flowMove {
+            to { stroke-dashoffset: -40; }
+        }
+
+        .heat-glow {
+            filter: blur(8px);
+            animation: heatPulse 2s ease-in-out infinite;
+        }
+        @keyframes heatPulse {
+            0%, 100% { opacity: 0.3; transform: scale(1); }
+            50% { opacity: 0.6; transform: scale(1.1); }
+        }
+
+        /* Leaflet Dark Filter */
+        .leaflet-container {
+            filter: invert(100%) hue-rotate(180deg) brightness(95%) contrast(90%);
+            background: var(--bg-slate-950) !important;
+        }
+        .leaflet-bar a { background: var(--bg-slate-900) !important; color: var(--emerald-400) !important; border-bottom: 1px solid var(--slate-800) !important; }
+
+        /* Grid Layouts */
+        .grid-3 {
+            grid-template-columns: repeat(1, minmax(0, 1fr));
+        }
+
+        @media (min-width: 768px) {
+            .grid-3 {
+                grid-template-columns: repeat(3, minmax(0, 1fr));
+            }
+        }
+
+        /* Tabs display logic */
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        /* Forms */
+        input,
+        select {
+            width: 100%;
+            background: var(--bg-slate-950);
+            border: 1px solid var(--slate-800);
+            border-radius: 0.75rem;
+            padding: 0.75rem 1rem;
+            color: white;
+            font-size: 0.875rem;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+
+        input:focus,
+        select:focus {
+            border-color: var(--emerald-500);
+        }
+
+        /* Modal */
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            z-index: 100;
+            background: rgba(2, 6, 23, 0.9);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 1rem;
+        }
+
+        .modal-overlay.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: var(--bg-slate-900);
+            border: 1px solid var(--emerald-950);
+            border-radius: 1.5rem;
+            max-width: 28rem;
+            width: 100%;
+            padding: 1.5rem;
+            animation: fadeIn 0.3s ease-out;
+        }
+
+        /* Animation Classes */
+        .spin-slow {
+            animation: spin 8s linear infinite;
+        }
+
+        @keyframes spin {
+            from {
+                transform: rotate(0deg);
+            }
+
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        /* VRP Map Simulated */
+        .map-bg {
+            background-image: radial-gradient(#1e293b 1px, transparent 1px);
+            background-size: 20px 20px;
+            background-color: var(--bg-slate-950);
+        }
+    </style>
+</head>
+
+<body>
+
+    <header>
+        <div class="max-w-7xl px-4 py-3 flex flex-col md:flex-row justify-between items-center gap-4">
+            <div class="flex items-center gap-3">
+                <div
+                    style="background: linear-gradient(135deg, var(--emerald-600), var(--teal-400)); padding: 0.625rem; border-radius: 0.75rem; box-shadow: 0 10px 15px -3px rgba(6, 78, 59, 0.4);">
+                    <i data-lucide="flame" style="width: 1.5rem; height: 1.5rem; color: var(--bg-slate-950);"
+                        class="animate-pulse"></i>
+                </div>
+                <div>
+                    <span
+                        style="font-size: 0.7rem; font-weight: 800; tracking: 0.1em; background: var(--emerald-950); color: var(--emerald-400); border: 1px solid rgba(6, 78, 59, 0.6); padding: 0.1rem 0.5rem; border-radius: 9999px; text-transform: uppercase;">PROTOTIPE
+                        LOMBA</span>
+                    <h1
+                        style="font-size: 1.25rem; font-weight: 900; background: linear-gradient(to right, var(--emerald-400), var(--slate-100)); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">
+                        PyroLink AI</h1>
+                </div>
+            </div>
+
+            <nav class="nav-container">
+                <button class="nav-btn active" data-tab="pitch">🚀 Konsep Bisnis</button>
+                <button class="nav-btn" data-tab="iot"><i data-lucide="activity"
+                        style="width: 0.8rem; height: 0.8rem;"></i> IoT & AI Engine</button>
+                <button class="nav-btn" data-tab="supplier"><i data-lucide="coins"
+                        style="width: 0.8rem; height: 0.8rem;"></i> Apps Pemasok</button>
+                <button class="nav-btn" data-tab="buyer"><i data-lucide="shopping-bag"
+                        style="width: 0.8rem; height: 0.8rem;"></i> Apps Pembeli</button>
+                <button class="nav-btn" data-tab="admin"><i data-lucide="truck"
+                        style="width: 0.8rem; height: 0.8rem;"></i> Admin & Logistik</button>
+            </nav>
+        </div>
+    </header>
+
+    <main class="max-w-7xl px-4 py-6">
+
+        <!-- SECTION 1: PITCH -->
+        <section id="pitch" class="tab-content active animate-fadeIn">
+            <div class="hero-card">
+                <div style="max-width: 48rem; display: flex; flex-direction: column; gap: 1rem;">
+                    <span
+                        style="color: var(--emerald-400); font-weight: 600; font-size: 0.875rem; display: flex; align-items: center; gap: 0.5rem;">
+                        <i data-lucide="sparkles" style="width: 1rem; height: 1rem;" class="spin-slow"></i> REVOLUSI
+                        WASTE-TO-ENERGY INDONESIA
+                    </span>
+                    <h2 style="font-size: 2.5rem; font-weight: 800; line-height: 1.1;">Mengubah Krisis Plastik Menjadi
+                        <span
+                            style="background: linear-gradient(to right, var(--emerald-400), var(--teal-400)); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">BBM
+                            Berkinerja Tinggi</span> Dengan AI</h2>
+                    <p style="color: var(--slate-300); font-size: 1.125rem;">PyroLink mengintegrasikan reaktor pirolisis
+                        presisi berbasis IoT, kendali Edge AI untuk optimasi hasil, dan ekosistem marketplace yang
+                        mempertemukan bank sampah dengan nelayan.</p>
+                    <div style="padding-top: 1rem; display: flex; flex-wrap: wrap; gap: 1rem;">
+                        <button class="btn-primary" onclick="switchTab('iot')">Mulai Eksplorasi Demo</button>
+                        <button class="btn-outline" onclick="switchTab('supplier')">Lihat Alur Aplikasi</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="grid grid-3 gap-6" style="margin-top: 2rem;">
+                <div class="glass-card flex gap-4 items-start">
+                    <div
+                        style="padding: 0.75rem; background: var(--bg-slate-950); border-radius: 0.75rem; border: 1px solid var(--emerald-950);">
+                        <i data-lucide="sparkles" style="color: var(--emerald-400);"></i>
+                    </div>
+                    <div>
+                        <p style="font-size: 0.7rem; color: var(--slate-400); text-transform: uppercase;">Kategori
+                            Inovasi</p>
+                        <p style="font-weight: 700;">Waste-to-Energy Integrator</p>
+                    </div>
+                </div>
+                <div class="glass-card flex gap-4 items-start">
+                    <div
+                        style="padding: 0.75rem; background: var(--bg-slate-950); border-radius: 0.75rem; border: 1px solid var(--emerald-950);">
+                        <i data-lucide="award" style="color: var(--emerald-400);"></i>
+                    </div>
+                    <div>
+                        <p style="font-size: 0.7rem; color: var(--slate-400); text-transform: uppercase;">Dampak SDGs
+                        </p>
+                        <p style="font-weight: 700;">SDG 7 & SDG 12</p>
+                    </div>
+                </div>
+                <div class="glass-card flex gap-4 items-start">
+                    <div
+                        style="padding: 0.75rem; background: var(--bg-slate-950); border-radius: 0.75rem; border: 1px solid var(--emerald-950);">
+                        <i data-lucide="zap" style="color: var(--emerald-400);"></i>
+                    </div>
+                    <div>
+                        <p style="font-size: 0.7rem; color: var(--slate-400); text-transform: uppercase;">Teknologi</p>
+                        <p style="font-weight: 700;">Edge AI Predictive Control</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 2: IOT ENGINE -->
+        <section id="iot" class="tab-content animate-fadeIn">
+            <div class="glass-card"
+                style="margin-bottom: 1.5rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
+                <div>
+                    <h3 style="font-size: 1.25rem; font-weight: 700; display: flex; align-items: center; gap: 0.5rem;">
+                        <i data-lucide="activity" style="color: var(--emerald-400);"></i> Pusat Kontrol IoT</h3>
+                    <p style="font-size: 0.875rem; color: var(--slate-400);">Pilih bahan baku dan amati parameter sensor
+                        secara real-time.</p>
+                </div>
+                <button id="toggleSimulation" class="btn-outline"
+                    style="border-color: var(--slate-800); font-weight: 700;">Simulasikan Penyumbatan</button>
+            </div>
+
+            <div class="grid grid-3 gap-6">
+                <!-- Col 1: Input -->
+                <div class="glass-card">
+                    <h4
+                        style="font-size: 0.75rem; color: var(--slate-400); text-transform: uppercase; margin-bottom: 1rem;">
+                        Input Plastik</h4>
+                    <div class="grid" style="grid-template-columns: 1fr 1fr; gap: 0.5rem;" id="plasticButtons">
+                        <button class="btn-outline active" style="font-size: 0.7rem;" data-type="PE">PE
+                            (Kresek)</button>
+                        <button class="btn-outline" style="font-size: 0.7rem;" data-type="PP">PP (Gelas)</button>
+                        <button class="btn-outline" style="font-size: 0.7rem;" data-type="PS">PS (Styrofoam)</button>
+                        <button class="btn-outline" style="font-size: 0.7rem;" data-type="PET">PET (Botol)</button>
+                    </div>
+
+                    <div style="margin-top: 1.5rem; padding-top: 1rem; border-top: 1px solid var(--slate-800);">
+                        <h5 style="font-size: 0.7rem; font-weight: 700; color: var(--slate-400); margin-bottom: 1rem;">
+                            STATUS AKTUATOR</h5>
+                        <div class="grid" style="grid-template-columns: 1fr 1fr; gap: 0.75rem;">
+                            <div id="solenoidStatus"
+                                style="padding: 0.75rem; border-radius: 0.75rem; background: rgba(16, 185, 129, 0.1); border: 1px solid var(--emerald-950); text-align: center;">
+                                <p style="font-size: 0.6rem; color: var(--slate-400);">Solenoid</p>
+                                <p style="font-size: 0.75rem; font-weight: 700; color: var(--emerald-400);">OPEN</p>
+                            </div>
+                            <div id="relayStatus"
+                                style="padding: 0.75rem; border-radius: 0.75rem; background: rgba(16, 185, 129, 0.1); border: 1px solid var(--emerald-950); text-align: center;">
+                                <p style="font-size: 0.6rem; color: var(--slate-400);">Relay</p>
+                                <p style="font-size: 0.75rem; font-weight: 700; color: var(--emerald-400);">ON</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Col 2: Gauges & Animation -->
+                <div class="glass-card" style="display: flex; flex-direction: column; gap: 1.5rem;">
+                    <div>
+                        <h4 style="font-size: 0.75rem; color: var(--slate-400); text-transform: uppercase; margin-bottom: 1rem;">Data Sensor & Flow Visual</h4>
+                        <div class="grid" style="grid-template-columns: repeat(3, 1fr); gap: 0.75rem;">
+                            <div class="gauge-block">
+                                <i data-lucide="gauge" style="width: 1.25rem; height: 1.25rem; color: var(--amber-500);"></i>
+                                <p style="font-size: 0.625rem; color: var(--slate-400);">Suhu</p>
+                                <p id="tempValue" class="value-display" style="font-weight: 700; font-size: 1rem;">320°C</p>
+                                <div class="gauge-bar" id="tempBar" style="background: var(--amber-500); width: 60%;"></div>
+                            </div>
+                            <div class="gauge-block">
+                                <i data-lucide="activity" style="width: 1.25rem; height: 1.25rem; color: var(--teal-400);"></i>
+                                <p style="font-size: 0.625rem; color: var(--slate-400);">Tekanan</p>
+                                <p id="pressureValue" class="value-display" style="font-weight: 700; font-size: 1rem;">1.2 bar</p>
+                                <div class="gauge-bar" id="pressureBar" style="background: var(--teal-400); width: 40%;"></div>
+                            </div>
+                            <div class="gauge-block">
+                                <i data-lucide="droplet" style="width: 1.25rem; height: 1.25rem; color: var(--emerald-400);"></i>
+                                <p style="font-size: 0.625rem; color: var(--slate-400);">Aliran</p>
+                                <p id="flowValue" class="value-display" style="font-weight: 700; font-size: 1rem;">4.2 L/j</p>
+                                <div class="gauge-bar" id="flowBar" style="background: var(--emerald-400); width: 30%;"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- SVG FLOW ANIMATION -->
+                    <div style="background: var(--bg-slate-950); border: 1px solid var(--slate-800); border-radius: 1rem; padding: 1.5rem; position: relative; overflow: hidden; height: 120px;">
+                        <svg viewBox="0 0 200 100" style="width: 100%; height: 100%;">
+                            <circle id="heatCircle" cx="40" cy="50" r="25" fill="var(--amber-500)" class="heat-glow" />
+                            <rect x="25" y="30" width="30" height="40" rx="4" fill="var(--bg-slate-900)" stroke="var(--slate-800)" />
+                            <path d="M 55 50 L 145 50" stroke="var(--slate-800)" stroke-width="4" fill="none" />
+                            <path id="gasFlow" d="M 55 50 L 145 50" stroke="var(--teal-400)" stroke-width="2" fill="none" class="flow-line" />
+                            <rect x="145" y="30" width="30" height="40" rx="4" fill="var(--bg-slate-900)" stroke="var(--slate-800)" />
+                            <path d="M 160 70 L 160 90" stroke="var(--emerald-500)" stroke-width="3" fill="none" class="flow-line" id="liquidFlow" style="stroke-dasharray: 5;" />
+                        </svg>
+                        <div style="position: absolute; top: 10px; left: 10px; font-size: 0.6rem; color: var(--slate-500); font-weight: 800; letter-spacing: 0.05em;">PIROLISIS PROCESS VISUALIZER</div>
+                    </div>
+
+                    <div style="background: var(--bg-slate-950); padding: 1rem; border-radius: 1rem; border: 1px solid var(--emerald-950); display: flex; justify-content: space-between; align-items: center;">
+                        <span style="font-size: 0.75rem; color: var(--slate-400);">Total Akumulasi BBM:</span>
+                        <span id="totalFuel" style="font-weight: 800; color: var(--emerald-400); font-size: 1.25rem;">142.8 L</span>
+                    </div>
+                </div>
+
+                <!-- Col 3: AI Diagnostic -->
+                <div id="aiDiagnostic" class="glass-card" style="border-color: var(--emerald-950);">
+                    <h4
+                        style="font-size: 0.75rem; color: var(--slate-400); text-transform: uppercase; margin-bottom: 1rem; display: flex; align-items: center; gap: 0.5rem;">
+                        <i data-lucide="sparkles" style="width: 1rem; height: 1rem; color: var(--emerald-400);"></i>
+                        Edge AI Diagnostic
+                    </h4>
+                    <div id="diagnosticBody"
+                        style="background: rgba(16, 185, 129, 0.05); padding: 1rem; border-radius: 1rem; border: 1px solid rgba(16, 185, 129, 0.1);">
+                        <div
+                            style="display: flex; align-items: center; gap: 0.5rem; color: var(--emerald-400); margin-bottom: 0.5rem;">
+                            <i data-lucide="check-circle" style="width: 1rem; height: 1rem;"></i>
+                            <span style="font-weight: 700; font-size: 0.875rem;">Sistem Optimal</span>
+                        </div>
+                        <p style="font-size: 0.75rem; color: var(--slate-300);">Algoritma AI menunjukan parameter suhu
+                            dan tekanan berada pada rentang efisiensi tinggi (94%).</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 3: SUPPLIER -->
+        <section id="supplier" class="tab-content animate-fadeIn">
+            <div class="glass-card"
+                style="margin-bottom: 1.5rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
+                <div>
+                    <h3 style="font-size: 1.25rem; font-weight: 700; display: flex; align-items: center; gap: 0.5rem;">
+                        <i data-lucide="coins" style="color: var(--emerald-400);"></i> Portal Mitra Pemasok</h3>
+                    <p style="font-size: 0.875rem; color: var(--slate-400);">Tukarkan sampah plastik menjadi saldo
+                        Eco-Wallet.</p>
+                </div>
+                <div style="display: flex; gap: 0.75rem;">
+                    <div class="gauge-block" style="padding: 0.5rem 1rem;">
+                        <p style="font-size: 0.6rem; color: var(--slate-400);">Saldo Dompet</p>
+                        <p style="font-weight: 800; color: var(--emerald-400);">Rp 245.000</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="grid" style="grid-template-columns: 1fr; gap: 1.5rem; grid-template-areas: 'form' 'history';"
+                id="supplierGrid">
+                <div class="glass-card" style="grid-area: form;">
+                    <h4 style="font-size: 0.875rem; font-weight: 700; margin-bottom: 1.5rem;">REGISTRASI SETORAN</h4>
+                    <form id="depositForm" style="display: flex; flex-direction: column; gap: 1rem;">
+                        <div>
+                            <label
+                                style="font-size: 0.75rem; color: var(--slate-400); display: block; margin-bottom: 0.5rem;">Estimasi
+                                Berat (kg):</label>
+                            <input type="number" value="15" id="weightInput">
+                        </div>
+                        <div>
+                            <label
+                                style="font-size: 0.75rem; color: var(--slate-400); display: block; margin-bottom: 0.5rem;">Jenis
+                                Plastik:</label>
+                            <select id="typeSelect">
+                                <option>PE Bersih (Rp 15.000/kg)</option>
+                                <option>PP Bersih (Rp 12.000/kg)</option>
+                                <option>Plastik Campuran (Rp 8.000/kg)</option>
+                            </select>
+                        </div>
+                        <div
+                            style="background: var(--bg-slate-950); padding: 1rem; border-radius: 1rem; border: 1px solid var(--slate-800);">
+                            <div
+                                style="display: flex; justify-content: space-between; font-size: 0.75rem; margin-bottom: 0.25rem;">
+                                <span>Estimasi Pendapatan:</span>
+                                <span style="font-weight: 700; color: var(--emerald-400);" id="estEarning">Rp
+                                    225.000</span>
+                            </div>
+                        </div>
+                        <button type="submit" class="btn-primary">Daftarkan Setoran Sekarang</button>
+                    </form>
+                </div>
+
+                <div class="glass-card" style="grid-area: history;">
+                    <h4 style="font-size: 0.875rem; font-weight: 700; margin-bottom: 1.5rem;">RIWAYAT TERAKHIR</h4>
+                    <div style="display: flex; flex-direction: column; gap: 0.75rem;" id="depositHistory">
+                        <div
+                            style="background: var(--bg-slate-950); padding: 1rem; border-radius: 1rem; display: flex; justify-content: space-between; align-items: center;">
+                            <div>
+                                <p style="font-weight: 700; font-size: 0.875rem;">PET Botol</p>
+                                <p style="font-size: 0.7rem; color: var(--slate-500);">12 Jun 2026 • 22 kg</p>
+                            </div>
+                            <span
+                                style="font-size: 0.7rem; background: var(--emerald-950); color: var(--emerald-400); padding: 0.25rem 0.5rem; border-radius: 0.375rem;">Selesai</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 4: BUYER (SIMPLIFIED FOR SPACE) -->
+        <section id="buyer" class="tab-content animate-fadeIn">
+            <div class="glass-card"
+                style="margin-bottom: 1.5rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
+                <div>
+                    <h3 style="font-size: 1.25rem; font-weight: 700; display: flex; align-items: center; gap: 0.5rem;">
+                        <i data-lucide="shopping-bag" style="color: var(--emerald-400);"></i> Marketplace Energi Hijau
+                    </h3>
+                    <p style="font-size: 0.875rem; color: var(--slate-400);">BBM Daur Ulang Ekonomis & Ramah Lingkungan.
+                    </p>
+                </div>
+                <button class="btn-outline" onclick="openModal('certModal')"><i data-lucide="award"></i> Sertifikat
+                    Hijau</button>
+            </div>
+
+            <div class="grid grid-3 gap-6">
+                <div class="glass-card" style="grid-column: span 2;">
+                    <div class="grid" style="grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1.5rem;">
+                        <div class="glass-card active"
+                            style="padding: 1rem; border-color: var(--emerald-500); background: rgba(16, 185, 129, 0.05);">
+                            <p style="font-size: 0.6rem; color: var(--emerald-400); font-weight: 800;">SOLAR DAUR ULANG
+                            </p>
+                            <h5 style="font-weight: 700;">Solar Pirolisis</h5>
+                            <p
+                                style="font-size: 1.25rem; font-weight: 900; color: var(--emerald-400); margin-top: 0.5rem;">
+                                Rp 8.500 <span style="font-size: 0.7rem; color: var(--slate-500);">/ L</span></p>
+                        </div>
+                        <div class="glass-card" style="padding: 1rem; opacity: 0.6;">
+                            <p style="font-size: 0.6rem; color: var(--amber-500); font-weight: 800;">PREMIUM DAUR ULANG
+                            </p>
+                            <h5 style="font-weight: 700;">Bensin Pirolisis</h5>
+                            <p
+                                style="font-size: 1.25rem; font-weight: 900; color: var(--slate-100); margin-top: 0.5rem;">
+                                Rp 9.000 <span style="font-size: 0.7rem; color: var(--slate-500);">/ L</span></p>
+                        </div>
+                    </div>
+                    <div
+                        style="background: var(--bg-slate-950); padding: 1.5rem; border-radius: 1.5rem; border: 1px solid var(--slate-800);">
+                        <label style="font-size: 0.75rem; color: var(--slate-400);">Jumlah Liter:</label>
+                        <input type="number" value="50" style="margin: 0.5rem 0 1rem 0;">
+                        <button class="btn-primary" style="width: 100%;" onclick="openModal('qrModal')">Pesan & Ambil
+                            Via QR</button>
+                    </div>
+                </div>
+                <div class="glass-card">
+                    <h4 style="font-size: 0.875rem; font-weight: 700; margin-bottom: 1rem;">TRANSAKSI SAYA</h4>
+                    <div style="display: flex; flex-direction: column; gap: 0.75rem;">
+                        <div style="background: var(--bg-slate-950); padding: 1rem; border-radius: 1rem;">
+                            <div
+                                style="display: flex; justify-content: space-between; font-weight: 700; font-size: 0.875rem;">
+                                <span>Solar</span>
+                                <span style="color: var(--emerald-400);">100 L</span>
+                            </div>
+                            <p style="font-size: 0.7rem; color: var(--slate-500); margin-top: 0.25rem;">ORD-9821 • 11
+                                Jun 2026</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 5: ADMIN -->
+        <section id="admin" class="tab-content animate-fadeIn">
+            <div class="grid grid-3 gap-6">
+                <div class="glass-card" style="grid-column: span 2;">
+                    <div
+                        style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
+                        <h4
+                            style="font-size: 0.875rem; font-weight: 700; display: flex; align-items: center; gap: 0.5rem;">
+                            <i data-lucide="map-pin" style="color: var(--emerald-400);"></i> Sistem Logistik Terpadu (GPS Maps)
+                        </h4>
+                        <button class="btn-outline" style="font-size: 0.7rem;" id="simRoute">Optimasi Rute AI</button>
+                    </div>
+                    <div id="map" style="height: 20rem; border-radius: 1.5rem; border: 1px solid var(--slate-800); overflow: hidden;"></div>
+                </div>
+                <div class="glass-card">
+                    <h4 style="font-size: 0.875rem; font-weight: 700; margin-bottom: 1.5rem;">PERAMALAN AI</h4>
+                    <div
+                        style="background: var(--bg-slate-950); padding: 1.5rem; border-radius: 1.5rem; border: 1px solid var(--slate-800);">
+                        <div
+                            style="display: flex; align-items: flex-end; gap: 1rem; height: 8rem; border-bottom: 1px solid var(--slate-800); padding-bottom: 0.5rem;">
+                            <div
+                                style="flex: 1; background: var(--slate-800); height: 40%; border-radius: 4px 4px 0 0;">
+                            </div>
+                            <div
+                                style="flex: 1; background: var(--slate-800); height: 60%; border-radius: 4px 4px 0 0;">
+                            </div>
+                            <div style="flex: 1; background: var(--emerald-500); height: 90%; border-radius: 4px 4px 0 0;"
+                                class="animate-pulse"></div>
+                            <div
+                                style="flex: 1; background: var(--slate-800); height: 75%; border-radius: 4px 4px 0 0;">
+                            </div>
+                        </div>
+                        <div
+                            style="display: flex; justify-content: space-between; font-size: 0.6rem; color: var(--slate-500); margin-top: 0.5rem;">
+                            <span>FEB</span><span>MAR</span><span
+                                style="color: var(--emerald-400); font-weight: 800;">APR (AI)</span><span>MEI</span>
+                        </div>
+                    </div>
+                    <div
+                        style="margin-top: 1.5rem; background: rgba(16, 185, 129, 0.05); padding: 1rem; border-radius: 1rem; border: 1px solid rgba(16, 185, 129, 0.1); font-size: 0.75rem;">
+                        <p style="color: var(--emerald-400); font-weight: 800; margin-bottom: 0.5rem;">REKOMENDASI AI:
+                        </p>
+                        <p style="color: var(--slate-300);">Meningkatkan pengumpulan jenis PP sebesar 25% untuk
+                            antisipasi lonjakan panen raya.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <footer class="mt-12 py-12"
+        style="background: rgba(15, 23, 42, 0.4); border-top: 1px solid var(--slate-800); text-align: center;">
+        <div class="max-w-7xl px-4">
+            <p style="font-size: 0.75rem; color: var(--slate-500);">🚀 PyroLink AI • Arsitektur Waste-to-Energy Platform
+                • Hak Cipta © 2026</p>
+        </div>
+    </footer>
+
+    <!-- MODAL: QR -->
+    <div id="qrModal" class="modal-overlay">
+        <div class="modal-content">
+            <div
+                style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--slate-800); padding-bottom: 1rem; margin-bottom: 1.5rem;">
+                <h4 style="font-weight: 700;">KODE QR PENGAMBILAN</h4>
+                <button onclick="closeModals()"
+                    style="background: none; border: none; color: var(--slate-400); cursor: pointer; font-size: 1.5rem;">&times;</button>
+            </div>
+            <div
+                style="background: white; padding: 1.5rem; border-radius: 1rem; display: flex; justify-content: center; margin-bottom: 1.5rem;">
+                <div style="position: relative;">
+                    <i data-lucide="qr-code" style="width: 10rem; height: 10rem; color: #020617;"></i>
+                    <div
+                        style="position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;">
+                        <div
+                            style="width: 2.5rem; height: 2.5rem; background: var(--emerald-600); border: 3px solid white; border-radius: 0.5rem; display: flex; align-items: center; justify-content: center;">
+                            <i data-lucide="flame"
+                                style="width: 1.25rem; height: 1.25rem; color: var(--bg-slate-950);"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <p style="text-align: center; font-size: 0.875rem; font-weight: 700;">ORD-9904</p>
+            <p style="text-align: center; font-size: 0.75rem; color: var(--slate-400); margin-top: 0.5rem;">Ambil
+                pesanan Anda di Pom Mini PyroLink terdekat.</p>
+            <button class="btn-primary" style="width: 100%; margin-top: 1.5rem;" onclick="closeModals()">Tutup &
+                Simpan</button>
+        </div>
+    </div>
+
+    <!-- MODAL: CERT -->
+    <div id="certModal" class="modal-overlay">
+        <div class="modal-content" style="max-width: 32rem; padding: 2rem;">
+            <div style="display: flex; justify-content: flex-end; margin-bottom: -1rem;">
+                <button onclick="closeModals()" style="background: none; border: none; color: var(--slate-400); cursor: pointer; font-size: 1.5rem;">&times;</button>
+            </div>
+            <div style="text-align: center; margin-bottom: 2rem;">
+                <i data-lucide="award"
+                    style="width: 4rem; height: 4rem; color: var(--emerald-400); margin-bottom: 1rem;"></i>
+                <h3 style="font-size: 1.5rem; font-weight: 900;">Eco-Contributor Champion</h3>
+                <p style="font-size: 0.75rem; color: var(--emerald-400);">CERT-2026-PL091</p>
+            </div>
+            <p style="text-align: center; font-size: 0.875rem; color: var(--slate-300); line-height: 1.6;">Diberikan
+                kepada pelanggan setia PyroLink atas partisipasi aktif dalam mempercepat transisi energi nasional dan
+                mengurangi volume limbah plastik global.</p>
+            <div style="margin-top: 1.5rem; display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                <div class="gauge-block">
+                    <p style="font-size: 0.6rem; color: var(--slate-400);">Plastik Dilenyapkan</p>
+                    <p style="font-weight: 900; font-size: 1.125rem; color: var(--emerald-400);">180 kg</p>
+                </div>
+                <div class="gauge-block">
+                    <p style="font-size: 0.6rem; color: var(--slate-400);">Potensi CO₂ Dikurangi</p>
+                    <p style="font-weight: 900; font-size: 1.125rem; color: var(--teal-400);">540 kg</p>
+                </div>
+            </div>
+            <button class="btn-primary" style="width: 100%; margin-top: 2rem;" onclick="alert('Mengunduh PDF...')">Unduh
+                Sertifikat Resmi (PDF)</button>
+        </div>
+    </div>
+
+    <script>
+        // Init Lucide
+        lucide.createIcons();
+
+        // State
+        let state = {
+            activeTab: 'pitch',
+            temp: 320,
+            targetTemp: 420,
+            pressure: 1.2,
+            flowRate: 4.2,
+            totalFuel: 142.8,
+            clogged: false,
+            plasticType: 'PE',
+            map: null
+        };
+
+        // Initialize Map
+        function initMap() {
+            if (state.map) return;
+            state.map = L.map('map').setView([-6.1754, 106.8272], 12);
+            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png').addTo(state.map);
+
+            const hqIcon = L.divIcon({
+                className: 'custom-icon',
+                html: `<div style="background:var(--emerald-500);width:30px;height:30px;border-radius:50%;border:2px solid white;display:flex;align-items:center;justify-content:center;box-shadow:0 0 15px var(--emerald-500)"><i data-lucide="flame" style="width:15px;height:15px;color:black"></i></div>`,
+                iconSize: [30, 30], iconAnchor: [15, 15]
+            });
+
+            L.marker([-6.1754, 106.8272], {icon: hqIcon}).addTo(state.map).bindPopup('<b>PyroLink HQ</b>');
+            
+            [[-6.1554, 106.8572], [-6.1954, 106.8072], [-6.2154, 106.8472]].forEach((p, i) => {
+                L.circleMarker(p, { color: 'var(--teal-400)', radius: 8, fillOpacity: 0.8 }).addTo(state.map).bindPopup('Smart Bin ' + String.fromCharCode(65 + i));
+            });
+            lucide.createIcons();
+        }
+
+        // Tab Switching
+        function switchTab(tabId) {
+            state.activeTab = tabId;
+            document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+            document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+
+            document.getElementById(tabId).classList.add('active');
+            document.querySelector(`[data-tab="${tabId}"]`).classList.add('active');
+
+            if (tabId === 'admin') setTimeout(initMap, 100);
+        }
+
+        document.querySelectorAll('.nav-btn').forEach(btn => {
+            btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+        });
+
+        // Simulation (SMOOTH 100ms)
+        setInterval(() => {
+            const step = 0.5;
+            if (state.temp < state.targetTemp) state.temp += step;
+            else if (state.temp > state.targetTemp) state.temp -= step;
+
+            if (state.clogged) {
+                state.pressure += 0.01;
+                state.flowRate = Math.max(0, state.flowRate - 0.1);
+                if (state.pressure > 2.2) triggerSystemAlert();
+            } else {
+                state.pressure = 1.1 + (Math.sin(Date.now() / 1000) * 0.05) + (Math.random() * 0.02);
+                state.flowRate = state.temp > 350 ? 8.5 + (Math.sin(Date.now() / 2000) * 1) + (Math.random() * 0.5) : 0;
+            }
+
+            state.totalFuel += state.flowRate / 36000;
+            updateUI();
+        }, 100);
+
+        function updateUI() {
+            document.getElementById('tempValue').innerText = state.temp.toFixed(1) + '°C';
+            document.getElementById('pressureValue').innerText = state.pressure.toFixed(2) + ' bar';
+            document.getElementById('flowValue').innerText = state.flowRate.toFixed(1) + ' L/j';
+            document.getElementById('totalFuel').innerText = state.totalFuel.toFixed(2) + ' L';
+
+            document.getElementById('tempBar').style.width = (state.temp / 500 * 100) + '%';
+            document.getElementById('pressureBar').style.width = (state.pressure / 3 * 100) + '%';
+            document.getElementById('flowBar').style.width = (state.flowRate / 15 * 100) + '%';
+
+            // SVG Animation
+            const gasFlow = document.getElementById('gasFlow');
+            const liquidFlow = document.getElementById('liquidFlow');
+            const heatCircle = document.getElementById('heatCircle');
+
+            if (state.flowRate > 0) {
+                gasFlow.style.display = 'block';
+                liquidFlow.style.display = 'block';
+            } else {
+                gasFlow.style.display = 'none';
+                liquidFlow.style.display = 'none';
+            }
+
+            const glowSize = (state.temp / 500) * 40;
+            heatCircle.setAttribute('r', 15 + glowSize);
+            heatCircle.style.fill = state.temp > 400 ? 'var(--rose-500)' : 'var(--amber-500)';
+        }
+
+        function triggerSystemAlert() {
+            const diag = document.getElementById('diagnosticBody');
+            diag.style.borderColor = 'var(--rose-500)';
+            diag.style.background = 'rgba(244, 63, 94, 0.1)';
+            diag.innerHTML = `
+                <div style="display: flex; align-items: center; gap: 0.5rem; color: var(--rose-500); margin-bottom: 0.5rem;">
+                    <i data-lucide="shield-alert" style="width: 1rem; height: 1rem;"></i>
+                    <span style="font-weight: 700; font-size: 0.875rem;">ANOMALI KRITIS</span>
+                </div>
+                <p style="font-size: 0.75rem; color: var(--slate-300);">Penyumbatan lilin terdeteksi. Solenoid ditutup otomatis untuk keamanan.</p>
+            `;
+            lucide.createIcons();
+            document.getElementById('solenoidStatus').querySelector('p:last-child').innerText = 'CLOSED';
+            document.getElementById('solenoidStatus').style.borderColor = 'var(--rose-500)';
+            document.getElementById('relayStatus').querySelector('p:last-child').innerText = 'OFF';
+            document.getElementById('relayStatus').style.borderColor = 'var(--rose-500)';
+        }
+
+        // Event: Clog
+        document.getElementById('toggleSimulation').addEventListener('click', () => {
+            state.clogged = !state.clogged;
+            const btn = document.getElementById('toggleSimulation');
+            if (state.clogged) {
+                btn.innerText = 'Reset Sistem';
+                btn.style.borderColor = 'var(--rose-500)';
+                btn.style.color = 'var(--rose-500)';
+            } else {
+                btn.innerText = 'Simulasikan Penyumbatan';
+                btn.style.borderColor = 'var(--slate-800)';
+                btn.style.color = 'var(--slate-300)';
+                // Reset UI
+                const diag = document.getElementById('diagnosticBody');
+                diag.style.borderColor = 'rgba(16, 185, 129, 0.1)';
+                diag.style.background = 'rgba(16, 185, 129, 0.05)';
+                diag.innerHTML = `
+                    <div style="display: flex; align-items: center; gap: 0.5rem; color: var(--emerald-400); margin-bottom: 0.5rem;">
+                        <i data-lucide="check-circle" style="width: 1rem; height: 1rem;"></i>
+                        <span style="font-weight: 700; font-size: 0.875rem;">Sistem Optimal</span>
+                    </div>
+                    <p style="font-size: 0.75rem; color: var(--slate-300);">Algoritma AI menunjukan parameter suhu dan tekanan berada pada rentang efisiensi tinggi (94%).</p>
+                `;
+                lucide.createIcons();
+                document.getElementById('solenoidStatus').querySelector('p:last-child').innerText = 'OPEN';
+                document.getElementById('solenoidStatus').style.borderColor = 'var(--emerald-950)';
+                document.getElementById('relayStatus').querySelector('p:last-child').innerText = 'ON';
+                document.getElementById('relayStatus').style.borderColor = 'var(--emerald-950)';
+                state.pressure = 1.2;
+            }
+        });
+
+        // Plastic Selection
+        document.querySelectorAll('#plasticButtons button').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('#plasticButtons button').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                state.plasticType = btn.dataset.type;
+                if (state.plasticType === 'PET') state.targetTemp = 480;
+                else if (state.plasticType === 'PE') state.targetTemp = 420;
+                else if (state.plasticType === 'PP') state.targetTemp = 440;
+                else state.targetTemp = 370;
+            });
+        });
+
+        // Modals
+        function openModal(id) { document.getElementById(id).classList.add('active'); }
+        function closeModals() { document.querySelectorAll('.modal-overlay').forEach(m => m.classList.remove('active')); }
+
+        // VRP Drawing
+        function drawVRP() {
+            const canvas = document.getElementById('mapCanvas');
+            const ctx = canvas.getContext('2d');
+            canvas.width = canvas.parentElement.offsetWidth;
+            canvas.height = canvas.parentElement.offsetHeight;
+
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            ctx.setLineDash([5, 5]);
+            ctx.strokeStyle = '#10b981';
+            ctx.lineWidth = 2;
+
+            const hq = { x: 96, y: 196 };
+            const nodes = [
+                { x: 200, y: 80, label: 'A' },
+                { x: 350, y: 120, label: 'B' },
+                { x: 300, y: 240, label: 'C' }
+            ];
+
+            ctx.beginPath();
+            ctx.moveTo(hq.x, hq.y);
+            nodes.forEach(n => ctx.lineTo(n.x, n.y));
+            ctx.lineTo(hq.x, hq.y);
+            ctx.stroke();
+
+            // Draw nodes
+            nodes.forEach(n => {
+                ctx.fillStyle = '#1e293b';
+                ctx.beginPath();
+                ctx.arc(n.x, n.y, 12, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.strokeStyle = '#34d399';
+                ctx.setLineDash([]);
+                ctx.stroke();
+                ctx.fillStyle = 'white';
+                ctx.font = '10px Inter';
+                ctx.fillText(n.label, n.x - 4, n.y + 4);
+            });
+        }
+
+        window.addEventListener('resize', drawVRP);
+
+        // Escape key to close modals
+        window.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') closeModals();
+        });
+
+    </script>
+</body>
+
+</html>
